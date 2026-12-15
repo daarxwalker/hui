@@ -202,6 +202,7 @@ function collapsing(Alpine) {
 
 // src/layers.js
 var tabbable = "a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable]:not([contenteditable=false]), [tabindex]";
+var persistent = "[data-hui-toaster], [data-hui-persistent]";
 function tabbables(root) {
   if (!root) return [];
   return Array.from(root.querySelectorAll(tabbable)).filter(
@@ -268,6 +269,7 @@ function layers(Alpine) {
   if (Alpine.huiLayers) return Alpine.huiLayers;
   const stack = [];
   let inerted = [];
+  let pressedPersistent = false;
   const inside = (layer, target) => layer.inside().some((element) => element && element.contains(target));
   const release = () => {
     inerted.forEach((element) => element.inert = false);
@@ -280,7 +282,7 @@ function layers(Alpine) {
     if (index === -1) return;
     const keep = /* @__PURE__ */ new Set();
     stack.slice(index).forEach((layer) => layer.parts().forEach((element) => element && keep.add(element)));
-    document.querySelectorAll("[data-hui-toaster], [data-hui-announcer]").forEach((element) => keep.add(element));
+    document.querySelectorAll(persistent + ", [data-hui-announcer]").forEach((element) => keep.add(element));
     const path = /* @__PURE__ */ new Set();
     keep.forEach((element) => {
       let node = element;
@@ -303,11 +305,20 @@ function layers(Alpine) {
     if (top && !event.defaultPrevented) top.keydown(event);
   });
   document.addEventListener(
+    "pointerdown",
+    (event) => {
+      pressedPersistent = event.target instanceof Element && event.target.closest(persistent) !== null;
+    },
+    true
+  );
+  document.addEventListener(
     "click",
     (event) => {
       const target = event.target;
+      const draggedOut = pressedPersistent;
+      pressedPersistent = false;
       if (!stack.length || !(target instanceof Element) || !target.isConnected) return;
-      if (target.closest("[data-hui-toaster]")) return;
+      if (draggedOut || target.closest(persistent)) return;
       for (let index = stack.length - 1; index >= 0; index--) {
         const layer = stack[index];
         if (inside(layer, target)) break;

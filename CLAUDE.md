@@ -191,8 +191,9 @@ aby jedna sada tříd stylovaného tlačítka šla dát na kterékoli z nich.
 - Overlaye (`Modal`, `Dropdown`, `Tooltip`, `Listbox`, `Combobox`) se registrují do
   sdíleného zásobníku v [alpine/src/layers.js](alpine/src/layers.js): Escape jen nejvyšší
   vrstvě, klik mimo zavře vrstvy nad tou, do které se kliklo, modal nastaví `inert` všemu
-  kromě sebe, vrstev nad sebou, `[data-hui-toaster]` a `[data-hui-announcer]`. Zásobník je singleton na `Alpine`,
-  protože každý `*.min.js` si modul přibalí zvlášť.
+  kromě sebe, vrstev nad sebou, `[data-hui-toaster]`, `[data-hui-announcer]` a `[data-hui-persistent]`
+  (značka aplikace pro prvek, který zůstane ovladatelný; klik ani tažení z něj vrstvu nezavře).
+  Zásobník je singleton na `Alpine`, protože každý `*.min.js` si modul přibalí zvlášť.
 - Položky, které přijdou z htmx partialu, nemají kontext komponenty. Proto `id`,
   `aria-selected`, `data-selected`, `data-highlighted` a indikátor položek listboxu
   maluje plugin (`paint()`), Go renderuje jen počáteční stav.

@@ -1,6 +1,8 @@
 const tabbable =
 	'a[href], area[href], button, input, select, textarea, iframe, summary, [contenteditable]:not([contenteditable=false]), [tabindex]'
 
+const persistent = '[data-hui-toaster], [data-hui-persistent]'
+
 export function tabbables(root) {
 	if (!root) return []
 	return Array.from(root.querySelectorAll(tabbable)).filter(
@@ -90,6 +92,7 @@ export default function layers(Alpine) {
 
 	const stack = []
 	let inerted = []
+	let pressedPersistent = false
 
 	const inside = (layer, target) => layer.inside().some((element) => element && element.contains(target))
 
@@ -106,7 +109,7 @@ export default function layers(Alpine) {
 
 		const keep = new Set()
 		stack.slice(index).forEach((layer) => layer.parts().forEach((element) => element && keep.add(element)))
-		document.querySelectorAll('[data-hui-toaster], [data-hui-announcer]').forEach((element) => keep.add(element))
+		document.querySelectorAll(persistent + ', [data-hui-announcer]').forEach((element) => keep.add(element))
 
 		const path = new Set()
 		keep.forEach((element) => {
@@ -132,11 +135,21 @@ export default function layers(Alpine) {
 	})
 
 	document.addEventListener(
+		'pointerdown',
+		(event) => {
+			pressedPersistent = event.target instanceof Element && event.target.closest(persistent) !== null
+		},
+		true,
+	)
+
+	document.addEventListener(
 		'click',
 		(event) => {
 			const target = event.target
+			const draggedOut = pressedPersistent
+			pressedPersistent = false
 			if (!stack.length || !(target instanceof Element) || !target.isConnected) return
-			if (target.closest('[data-hui-toaster]')) return
+			if (draggedOut || target.closest(persistent)) return
 			for (let index = stack.length - 1; index >= 0; index--) {
 				const layer = stack[index]
 				if (inside(layer, target)) break

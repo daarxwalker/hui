@@ -756,7 +756,7 @@ There is no `data-side` or `data-align`: placement is inline CSS anchor position
 | listbox and combobox list during a request from inside | `data-pending`, `aria-busy="true"` |
 | search input and list of `Listbox`/`Combobox` | `data-searching` while a typed query waits for the server |
 | text inside an option that matches the query | `<mark data-hui-match>` |
-| everything outside the top `Modal` | `inert` (not the toaster and the announcer) |
+| everything outside the top `Modal` | `inert` (not the toaster, the announcer and `data-hui-persistent`) |
 
 ### Form
 
@@ -1697,6 +1697,11 @@ such as a tooltip take its natural width.
 - A modal makes everything except itself and the overlays opened from it `inert`. The
   `Toaster` and the `Announcer` are never made inert, so toasts stay usable and
   announcements are heard while a modal is open.
+- An element of your own with `data-hui-persistent` stays usable the same way, for example
+  a floating call window. A click into it, or a drag that starts in it and ends elsewhere,
+  closes no overlay. It has to be in the page when the modal opens, so put the attribute on
+  a wrapper that is always there, and style it above the overlay yourself. Tab from it
+  returns into the modal.
 
 **Shared shape.** Every overlay root has `Open` (rendered from Go, so the right state is
 there before Alpine starts), is `x-modelable` (`open` for the dialogs and menus, `value` for
